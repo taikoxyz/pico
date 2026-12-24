@@ -3,8 +3,8 @@
 # One-time GCP bootstrap for Pico production: enables APIs, creates the
 # Artifact Registry repo, the GKE Autopilot cluster, the GitHub Actions
 # deployer service account, the Workload Identity Federation pool +
-# provider, and sets the GitHub repo variables that gke-images.yml /
-# deploy.yml validate at the start of every run.
+# provider, and sets the GitHub repo variables that the deploy workflows
+# (removed when pico was retired) read.
 #
 # Idempotent: every step checks for existence first and skips if already
 # present. Safe to re-run.

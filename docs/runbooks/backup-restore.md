@@ -62,8 +62,8 @@ infra/scripts/restore-drill.sh --service watchtower --target-volume /tmp/restore
 A green `OK service=hub rows=channels:N states:N ... sha=<short>` line means
 the bucket is reachable, the DB restored, sha is stable on read, and every
 load-bearing table is queryable. Anything red is a real failure — file an
-incident. The CI workflow at `.github/workflows/backup-drill.yml` runs this
-monthly against the staging buckets and opens a GitHub issue on failure.
+incident. pico is retired and the scheduled CI drills have been removed, so
+this only runs by hand.
 
 Manual checklist after restore:
 
@@ -88,8 +88,4 @@ and verify via the drill above:
   deletion (R2 versioning + write-protected IAM policy).
 - IAM scoped to `PutObject`, `GetObject`, `ListBucket` only — separate
   access keys per service.
-- Set repo secrets so `.github/workflows/backup-drill.yml` can run:
-  `STAGING_LITESTREAM_ACCESS_KEY_ID`, `STAGING_LITESTREAM_SECRET_ACCESS_KEY`,
-  `STAGING_LITESTREAM_ENDPOINT`, `STAGING_LITESTREAM_REGION`,
-  `STAGING_LITESTREAM_BUCKET_HUB`, `STAGING_LITESTREAM_BUCKET_WATCHTOWER`.
 - Wire `infra/docker-compose.watchtower.yml` into the watchtower-host deploy.

@@ -20,7 +20,7 @@ infra/
 │   ├── hub.yml                     Litestream config for the hub DB.
 │   └── watchtower.yml              Litestream config for the watchtower DB.
 ├── scripts/
-│   └── restore-drill.sh            Restore-from-backup drill (used by CI).
+│   └── restore-drill.sh            Restore-from-backup drill (run by hand).
 ├── k8s/                            GKE Autopilot manifests — see k8s/README.md.
 ├── fly/                            Fly.io production manifests — see fly/README.md.
 └── monitoring/                     Prometheus + Grafana + Alertmanager stack.
@@ -28,12 +28,10 @@ infra/
 
 ## Status
 
-The primary automated production deploy path is GKE: `gke-images` builds and
-pushes versioned Artifact Registry images on `v*` tags, then calls
-`.github/workflows/deploy.yml` to apply rendered manifests and verify rollout.
-The Fly.io manual deploy workflow remains available at
-`.github/workflows/fly-deploy.yml`. Outstanding ops work is tracked under
-[issue #21](https://github.com/taikoxyz/pico/issues/21).
+pico is retired. The GitHub Actions workflows that built images, deployed to
+GKE and Fly.io, published the landing page, cut releases, and ran the backup
+drills have been removed, so nothing in this repository deploys automatically.
+The manifests and scripts here are kept for reference.
 
 ## Build flags
 

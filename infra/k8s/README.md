@@ -59,7 +59,7 @@ The script:
 3. Creates the GKE Autopilot cluster `pico-prod` in `asia-southeast1`.
 4. Creates the deployer service account `gha-pico-deployer@pico-mainnet.iam.gserviceaccount.com` and grants `roles/artifactregistry.writer`, `roles/container.developer`, `roles/container.viewer`.
 5. Creates the Workload Identity Federation pool `gha-pool` and the OIDC provider `gha-github` trusting `taikoxyz/pico`, then binds the service account via `roles/iam.workloadIdentityUser`.
-6. Sets the seven GitHub repo variables that `gke-images.yml` and `deploy.yml` validate at the start of every run:
+6. Sets the seven GitHub repo variables that the deploy workflows (now removed) read:
 
    ```text
    GCP_PROJECT_ID=pico-mainnet
@@ -70,8 +70,6 @@ The script:
    GKE_CLUSTER=pico-prod
    GKE_LOCATION=asia-southeast1
    ```
-
-   `GKE_NAMESPACE` is optional and defaults to `pico` in both workflows.
 
 7. Reserves the global static IP `pico-hub-ip` used by the hub Ingress (must exist before DNS for `hub.pico.taiko.xyz` is pointed and before ManagedCertificate provisions). The IP survives Ingress, namespace, and cluster recreations.
 8. Pulls cluster credentials and applies `00-namespace.yaml` + `06-networkpolicy.yaml`.
@@ -99,25 +97,15 @@ for ~10–20 min until DNS reconciles.
 
 ### Release images and deploy
 
-Hub and watchtower production images are built by the `gke-images` GitHub
-Actions workflow whenever a `v*` tag is pushed. The workflow builds both
-Dockerfiles with `INCLUDE_LITESTREAM=1`, pushes versioned images to Artifact
-Registry, and uploads a `gke-manifests-${tag}` artifact containing rendered
-Kubernetes manifests with exact image references. After the image push
-succeeds, it calls `.github/workflows/deploy.yml` to apply those manifests to
-GKE and verify the rollout.
+pico is retired. The GitHub Actions workflows that built the hub and
+watchtower images and deployed them to GKE have been removed, so a `v*` tag on
+current `main` no longer builds or deploys anything.
 
 The bootstrap script grants the deployer service account
 `roles/artifactregistry.writer` (push images), `roles/container.developer`
-(apply resources), and `roles/container.viewer` (read cluster). Bind any
-additional Kubernetes RBAC to the Google service account before the first
-automated deploy if your manifests need it.
-
-The deploy workflow uses GitHub `environment: production`, so configure the
-environment's required reviewers/protection rules in repository settings if a
-human approval gate is required. The source manifests keep placeholder image
-references; `infra/k8s/render-manifests.sh` renders exact
-`v*` image tags at deploy time.
+(apply resources), and `roles/container.viewer` (read cluster). The source
+manifests keep placeholder image references; `infra/k8s/render-manifests.sh`
+renders exact `v*` image tags at deploy time.
 CI runs `infra/k8s/lint-images.sh` to ensure only the approved placeholders
 and pinned third-party images appear in source manifests.
 
@@ -175,16 +163,8 @@ infra/k8s/secrets-bootstrap.sh --bootstrap-monitoring --env-file .secrets/monito
 
 ### 3. Workloads
 
-Normal deploys are automatic: push a `v*` tag, wait for the `gke-images`
-workflow to push images, then approve the `production` environment deployment
-if protection rules are enabled.
-
-To redeploy an existing release tag, run the `deploy` GitHub Action manually
-with `release_tag=vX.Y.Z`. It resolves the matching image reference, verifies
-it exists in Artifact Registry, applies manifests, and checks rollouts and
-health endpoints.
-
-For emergency local deploys, render exact image references and apply them:
+There is no automatic deploy any more. To deploy by hand, render exact image
+references and apply them:
 
 ```bash
 infra/k8s/render-manifests.sh \
@@ -290,14 +270,12 @@ R2 buckets for litestream should have:
 
 ### Image tag pinning
 
-The GKE image and deploy workflows gate on `v*` tags, build images tagged
-`vX.Y.Z`, and verify the StatefulSets are running those exact references.
-Don't deploy from `:latest`.
+Deploy images tagged `vX.Y.Z` and check that the StatefulSets are running those
+exact references. Don't deploy from `:latest`.
 
 ### Optional add-ons not shipped here
 
 - HorizontalPodAutoscaler. Out of scope for v1 (single-replica
   architecture).
 - Backup job that runs `infra/scripts/restore-drill.sh` against staging
-  buckets monthly. The Fly path uses GitHub Actions; the same workflow
-  works on GKE without changes.
+  buckets monthly.
