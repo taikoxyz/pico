@@ -1,8 +1,8 @@
 # Runbook: Taiko mainnet + GKE production deploy
 
-**Status:** template — every step below requires the named operator to execute it
-with verified key custody. **Do NOT run this end-to-end without first
-completing all gates in §0.**
+**Status:** retired, do not run. pico is retired, and the `gke-images.yml` and
+`deploy.yml` workflows that §1, §4 and §7 rely on have been removed. Kept for
+reference.
 
 Replace `<paging-contact>` with your PagerDuty/Opsgenie escalation policy before
 mainnet operations.

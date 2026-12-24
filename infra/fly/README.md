@@ -18,7 +18,7 @@ infra/fly/
 └── secrets-bootstrap.sh         Idempotent .env → Fly secrets bootstrap.
 ```
 
-The Fly deploy GitHub Action lives at `.github/workflows/fly-deploy.yml`.
+pico is retired and the Fly deploy GitHub Action has been removed.
 
 ## Prerequisites
 
@@ -84,11 +84,8 @@ binds to `127.0.0.1` inside the machine. Operators access health/metrics via
 
 ## Normal deploys (after first)
 
-Use the GitHub Action: `.github/workflows/fly-deploy.yml`. Manual trigger,
-service + commit SHA inputs. The action verifies the SHA is on a `v*` tag
-before invoking flyctl. Mainnet deploys must come from a tagged release.
-
-To deploy locally for emergencies (cleared with the team first):
+The GitHub Action for Fly deploys has been removed. To deploy locally (cleared
+with the team first):
 
 ```bash
 flyctl deploy --remote-only --config infra/fly/hub/fly.toml
